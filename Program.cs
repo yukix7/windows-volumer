@@ -43,9 +43,9 @@ namespace TrayVolumeApp
         /// </summary>
         private static void UpdateIcon()
         {
-            float vol = GetVolume();
-            int intVol = (int)Math.Round(vol);
-            trayIcon.Text = $"音量：{intVol}%";
+            var (volume, deviceName) = GetNowDeviceInfo();
+            int intVol = (int)Math.Round(volume);
+            trayIcon.Text = $"音量：{intVol}%\n{deviceName}";
 
             using var bmp = new Bitmap(16, 16);
             using var g = Graphics.FromImage(bmp);
@@ -61,14 +61,21 @@ namespace TrayVolumeApp
         }
 
         /// <summary>
-        /// 現在の音量を取得
+        /// 現在のデバイス情報を取得
         /// </summary>
         /// <returns></returns>
-        private static float GetVolume()
+        private static (float nowVolume, string deviceName) GetNowDeviceInfo()
         {
             using var enumerator = new MMDeviceEnumerator(); // デバイスの類は基本アンマネージリソースなのでusingする(スコープを抜けると自動dispose)
             using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
-            return device.AudioEndpointVolume.MasterVolumeLevelScalar * 100;
+
+            // 音量
+            float nowVolume = device.AudioEndpointVolume.MasterVolumeLevelScalar * 100;
+
+            // デバイス名
+            string deviceName = device.FriendlyName;
+
+            return (nowVolume, deviceName);
         }
 
         /// <summary>
